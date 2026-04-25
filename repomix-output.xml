@@ -1,0 +1,1036 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.env.example
+.gitignore
+index.html
+metadata.json
+package.json
+README.md
+src/App.tsx
+src/components/JobCard.tsx
+src/components/Sidebar.tsx
+src/components/Topbar.tsx
+src/data.ts
+src/index.css
+src/lib/utils.ts
+src/main.tsx
+src/views/DashboardView.tsx
+src/views/JobFeedView.tsx
+src/views/TrackerView.tsx
+tsconfig.json
+vite.config.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".env.example">
+# GEMINI_API_KEY: Required for Gemini AI API calls.
+# AI Studio automatically injects this at runtime from user secrets.
+# Users configure this via the Secrets panel in the AI Studio UI.
+GEMINI_API_KEY="MY_GEMINI_API_KEY"
+
+# APP_URL: The URL where this applet is hosted.
+# AI Studio automatically injects this at runtime with the Cloud Run service URL.
+# Used for self-referential links, OAuth callbacks, and API endpoints.
+APP_URL="MY_APP_URL"
+</file>
+
+<file path=".gitignore">
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="metadata.json">
+{
+  "name": "Job Aggregator Dashboard",
+  "description": "A modern dashboard to discover, filter, and track job opportunities across multiple platforms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
+</file>
+
+<file path="package.json">
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^1.29.0",
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "clsx": "^2.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.5.0",
+    "vite": "^6.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
+</file>
+
+<file path="README.md">
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/deb3b167-f1c9-4c5b-8d8f-204177a89655
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
+</file>
+
+<file path="src/App.tsx">
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useState } from "react";
+import { Sidebar, NavItem } from "./components/Sidebar";
+import { Topbar } from "./components/Topbar";
+import { DashboardView } from "./views/DashboardView";
+import { JobFeedView } from "./views/JobFeedView";
+import { TrackerView } from "./views/TrackerView";
+
+export default function App() {
+  const [currentNav, setCurrentNav] = useState<NavItem>("Dashboard");
+
+  return (
+    <div className="flex h-screen bg-background overflow-hidden font-sans">
+      <Sidebar currentNav={currentNav} setCurrentNav={setCurrentNav} />
+      
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+        <Topbar />
+        
+        <main className="flex-1 overflow-y-auto">
+          {currentNav === "Dashboard" && <DashboardView />}
+          {currentNav === "Job Feed" && <JobFeedView />}
+          {currentNav === "Tracker" && <TrackerView />}
+        </main>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/JobCard.tsx">
+import { MapPin, Globe, Clock, Building2, Bookmark, CheckCircle, ExternalLink, BookmarkCheck } from "lucide-react";
+import { Job } from "../data";
+import { cn } from "../lib/utils";
+import { useState } from "react";
+import { motion } from "motion/react";
+
+interface JobCardProps {
+  job: Job;
+}
+
+export function JobCard({ job }: JobCardProps) {
+  const [isSaved, setIsSaved] = useState(job.status === "Saved");
+  const [isApplied, setIsApplied] = useState(job.status === "Applied" || job.status === "Interview");
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="glass-card shadow-sm hover:bg-white/[0.03] transition-colors rounded-xl p-5 group"
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex gap-4">
+           <img src={job.logoUrl} alt={job.company} className="w-14 h-14 rounded-lg bg-secondary shrink-0 border border-white/5" />
+           <div>
+             <h3 className="text-base font-semibold text-white group-hover:text-primary transition-colors mb-1">{job.title}</h3>
+             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+               <span className="flex items-center gap-1 font-medium"><Building2 className="w-4 h-4" /> {job.company}</span>
+               <span>•</span>
+               <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {job.location}</span>
+               <span>•</span>
+               <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {job.postedAt}</span>
+             </div>
+             
+             <div className="flex flex-wrap gap-2 mb-4">
+               {job.tags.map(tag => (
+                 <span key={tag} className="text-[9px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/80">
+                   {tag}
+                 </span>
+               ))}
+               {job.remote && (
+                 <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 rounded-full text-[9px] font-medium border border-blue-500/20 flex items-center gap-1">
+                   <Globe className="w-3 h-3" /> Remote
+                 </span>
+               )}
+               {job.salary && (
+                 <span className="px-2 py-0.5 bg-[#10b981]/10 text-[#10b981] rounded-full text-[9px] font-medium border border-[#10b981]/20">
+                   {job.salary}
+                 </span>
+               )}
+             </div>
+           </div>
+        </div>
+
+        <div className="flex flex-col gap-2 items-end">
+           <div className="flex items-center gap-1 px-2 py-1 bg-secondary rounded-full border border-border/50 text-xs font-semibold text-muted-foreground">
+              From {job.source}
+           </div>
+           {job.status === "New" && !isSaved && !isApplied && (
+             <span className="inline-flex w-2 h-2 rounded-full bg-primary" />
+           )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3 pt-4 border-t border-white/5 mt-2">
+        <button 
+          onClick={() => setIsSaved(!isSaved)}
+          className={cn(
+            "flex items-center gap-2 px-4 py-1.5 text-[11px] font-medium rounded-lg transition-colors border",
+            isSaved 
+              ? "bg-primary/10 text-primary border-primary/30" 
+              : "bg-white/5 border-white/10 hover:bg-white/10 text-white/80"
+          )}
+        >
+          {isSaved ? <BookmarkCheck className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
+          {isSaved ? "SAVED" : "SAVE"}
+        </button>
+
+        <button 
+          onClick={() => setIsApplied(!isApplied)}
+          disabled={isApplied}
+          className={cn(
+            "flex items-center gap-2 px-4 py-1.5 text-[11px] font-medium rounded-lg transition-colors border",
+            isApplied 
+              ? "bg-[#10b981]/10 text-[#10b981] border-[#10b981]/20" 
+              : "bg-white/5 border-white/10 hover:bg-white/10 text-white/80"
+          )}
+        >
+          {isApplied ? <CheckCircle className="w-3.5 h-3.5" /> : <CheckCircle className="w-3.5 h-3.5 opacity-50" />}
+          {isApplied ? "APPLIED" : "MARK APPLIED"}
+        </button>
+
+        <button className="flex items-center gap-2 px-4 py-1.5 text-[11px] font-bold uppercase tracking-tight bg-primary text-black hover:bg-primary/90 rounded-lg transition-colors shadow-sm ml-auto">
+          View Job <ExternalLink className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+</file>
+
+<file path="src/components/Sidebar.tsx">
+import { motion } from "motion/react";
+import { Briefcase, LayoutDashboard, Bookmark, CheckCircle, Search, Filter, SearchCode } from "lucide-react";
+import { cn } from "../lib/utils";
+
+export type NavItem = "Dashboard" | "Job Feed" | "Tracker";
+
+interface SidebarProps {
+  currentNav: NavItem;
+  setCurrentNav: (nav: NavItem) => void;
+}
+
+export function Sidebar({ currentNav, setCurrentNav }: SidebarProps) {
+  const navs = [
+    { name: "Dashboard", icon: LayoutDashboard },
+    { name: "Job Feed", icon: SearchCode },
+    { name: "Tracker", icon: Briefcase },
+  ];
+
+  return (
+    <aside className="w-64 bg-[#0F0F11] border-r border-border flex flex-col h-full">
+      <div className="p-6">
+        <h1 className="text-xl font-bold serif-title text-primary tracking-tight flex items-center gap-2">
+          JobAggregator
+        </h1>
+        <p className="text-[10px] uppercase tracking-widest text-muted-foreground mt-1">Career Aggregator</p>
+      </div>
+
+      <nav className="flex-1 px-4 space-y-1">
+        {navs.map((nav) => {
+          const active = currentNav === nav.name;
+          return (
+            <button
+              key={nav.name}
+              onClick={() => setCurrentNav(nav.name as NavItem)}
+              className={cn(
+                "w-full p-3 flex items-center gap-3 rounded-lg text-sm font-medium transition-all relative cursor-pointer",
+                active ? "text-foreground bg-white/5" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+              )}
+            >
+              {active && (
+                <motion.div
+                  layoutId="activeNav"
+                  className="w-2 h-2 rounded-full bg-primary absolute left-3"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                />
+              )}
+              <div className={cn("flex items-center gap-3 transition-transform", active ? "ml-4" : "")}>
+                <nav.icon className="w-4 h-4" />
+                {nav.name}
+              </div>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-border">
+        <div className="bg-secondary/50 rounded-xl p-4">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Daily Quota</p>
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs font-medium">Auto-fetches</span>
+            <span className="text-xs">45/100</span>
+          </div>
+          <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+            <div className="h-full bg-primary w-[45%]" />
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+</file>
+
+<file path="src/components/Topbar.tsx">
+import { Bell, Moon, Sun, Filter, Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { cn } from "../lib/utils";
+
+interface TopbarProps {}
+
+export function Topbar({}: TopbarProps) {
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDark]);
+
+  return (
+    <header className="h-16 border-b border-border bg-[#0A0A0B]/80 backdrop-blur-md px-8 flex items-center justify-between sticky top-0 z-10">
+      <div className="flex-1 flex items-center max-w-xl">
+        <div className="relative w-96">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input 
+            type="text" 
+            placeholder="Search titles, companies, or keywords..." 
+            className="w-full pl-10 pr-4 py-2 bg-secondary border border-border rounded-full text-xs text-foreground focus:outline-none focus:border-primary/40 transition-all font-sans"
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-6 ml-4">
+        <div className="text-right">
+          <p className="text-[11px] text-muted-foreground uppercase">Last Sync</p>
+          <p className="text-xs text-foreground/80">Just now</p>
+        </div>
+
+        <button className="relative p-2 text-muted-foreground hover:text-foreground transition-colors">
+          <Bell className="w-4 h-4" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full border-2 border-background" />
+        </button>
+
+        <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">
+          JD
+        </div>
+      </div>
+    </header>
+  );
+}
+</file>
+
+<file path="src/data.ts">
+export type JobSource = 'LinkedIn' | 'Indeed' | 'Naukri' | 'Wellfound' | 'Internshala';
+
+export type JobStatus = 'New' | 'Saved' | 'Applied' | 'Interview' | 'Rejected';
+
+export type JobRole = 'Frontend' | 'Backend' | 'Fullstack' | 'AI/ML' | 'Design' | 'Product';
+
+export type ExperienceLevel = 'Internship' | 'Entry-level' | 'Mid-level' | 'Senior';
+
+export interface Job {
+  id: string;
+  title: string;
+  company: string;
+  logoUrl?: string;
+  location: string;
+  remote: boolean;
+  source: JobSource;
+  postedAt: string;
+  tags: string[];
+  status: JobStatus;
+  role: JobRole;
+  experience: ExperienceLevel;
+  salary?: string;
+  matchScore: number;
+}
+
+export const DUMMY_JOBS: Job[] = [
+  {
+    id: 'j1',
+    title: 'Senior React Developer',
+    company: 'TechCorp Solutions',
+    logoUrl: 'https://api.dicebear.com/7.x/initials/svg?seed=TC',
+    location: 'San Francisco, CA',
+    remote: true,
+    source: 'LinkedIn',
+    postedAt: '2 hours ago',
+    tags: ['React', 'TypeScript', 'Tailwind CSS'],
+    status: 'New',
+    role: 'Frontend',
+    experience: 'Senior',
+    salary: '$130k - $160k',
+    matchScore: 98,
+  },
+  {
+    id: 'j2',
+    title: 'Machine Learning Engineer',
+    company: 'OpenAlgo AI',
+    logoUrl: 'https://api.dicebear.com/7.x/initials/svg?seed=OA',
+    location: 'New York, NY',
+    remote: false,
+    source: 'Wellfound',
+    postedAt: '5 hours ago',
+    tags: ['Python', 'PyTorch', 'AWS'],
+    status: 'New',
+    role: 'AI/ML',
+    experience: 'Mid-level',
+    salary: '$140k - $180k',
+    matchScore: 92,
+  },
+  {
+    id: 'j3',
+    title: 'Frontend Intern',
+    company: 'Startup.inc',
+    logoUrl: 'https://api.dicebear.com/7.x/initials/svg?seed=SI',
+    location: 'Remote',
+    remote: true,
+    source: 'Internshala',
+    postedAt: '1 day ago',
+    tags: ['HTML', 'CSS', 'JavaScript'],
+    status: 'Applied',
+    role: 'Frontend',
+    experience: 'Internship',
+    salary: '$20/hr',
+    matchScore: 75,
+  },
+  {
+    id: 'j4',
+    title: 'Full Stack Engineer',
+    company: 'Fintech Giant',
+    logoUrl: 'https://api.dicebear.com/7.x/initials/svg?seed=FG',
+    location: 'Chicago, IL',
+    remote: true,
+    source: 'Indeed',
+    postedAt: '2 days ago',
+    tags: ['Next.js', 'Node.js', 'PostgreSQL'],
+    status: 'Saved',
+    role: 'Fullstack',
+    experience: 'Mid-level',
+    salary: '$110k - $140k',
+    matchScore: 88,
+  },
+  {
+    id: 'j5',
+    title: 'Product Designer',
+    company: 'Creative Studio',
+    logoUrl: 'https://api.dicebear.com/7.x/initials/svg?seed=CS',
+    location: 'London, UK',
+    remote: false,
+    source: 'LinkedIn',
+    postedAt: '3 days ago',
+    tags: ['Figma', 'UI/UX', 'Prototyping'],
+    status: 'Interview',
+    role: 'Design',
+    experience: 'Mid-level',
+    salary: '£60k - £80k',
+    matchScore: 85,
+  },
+  {
+    id: 'j6',
+    title: 'Backend Developer (Go)',
+    company: 'CloudScale',
+    logoUrl: 'https://api.dicebear.com/7.x/initials/svg?seed=CS',
+    location: 'Seattle, WA',
+    remote: true,
+    source: 'Naukri',
+    postedAt: '4 hours ago',
+    tags: ['Golang', 'Kubernetes', 'Microservices'],
+    status: 'New',
+    role: 'Backend',
+    experience: 'Senior',
+    matchScore: 65,
+  },
+  {
+    id: 'j7',
+    title: 'Junior React Dev',
+    company: 'Agency XYZ',
+    logoUrl: 'https://api.dicebear.com/7.x/initials/svg?seed=AX',
+    location: 'Austin, TX',
+    remote: false,
+    source: 'LinkedIn',
+    postedAt: '1 week ago',
+    tags: ['React', 'CSS', 'REST APIs'],
+    status: 'Rejected',
+    role: 'Frontend',
+    experience: 'Entry-level',
+    matchScore: 50,
+  },
+  {
+    id: 'j8',
+    title: 'AI Research Scientist',
+    company: 'Deep Minds',
+    logoUrl: 'https://api.dicebear.com/7.x/initials/svg?seed=DM',
+    location: 'Boston, MA',
+    remote: true,
+    source: 'Wellfound',
+    postedAt: '12 hours ago',
+    tags: ['Python', 'TensorFlow', 'NLP'],
+    status: 'Saved',
+    role: 'AI/ML',
+    experience: 'Senior',
+    salary: '$160k - $210k',
+    matchScore: 96,
+  }
+];
+
+export const MOCK_STATS = {
+  totalJobsFetched: 1248,
+  newJobsToday: 35,
+  savedJobs: 12,
+  appliedJobs: 28,
+  interviews: 2
+};
+</file>
+
+<file path="src/index.css">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Georgia", ui-serif, serif;
+
+  --color-background: #0A0A0B;
+  --color-foreground: #E2E2E2;
+  --color-card: #161618;
+  --color-card-foreground: #E2E2E2;
+  --color-popover: #161618;
+  --color-popover-foreground: #E2E2E2;
+  --color-primary: #D4AF37;
+  --color-primary-foreground: #000000;
+  --color-secondary: rgba(255, 255, 255, 0.05); /* white/5 */
+  --color-secondary-foreground: #E2E2E2;
+  --color-muted: rgba(255, 255, 255, 0.1);
+  --color-muted-foreground: rgba(255, 255, 255, 0.5);
+  --color-accent: rgba(255, 255, 255, 0.1);
+  --color-accent-foreground: #E2E2E2;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-border: rgba(255, 255, 255, 0.08); /* white/8 for generic borders */
+  --color-input: rgba(255, 255, 255, 0.1);
+  --color-ring: #D4AF37;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+@layer utilities {
+  .serif-title {
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+  .glass-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+  }
+  .accent-border {
+    border-left: 2px solid var(--color-primary);
+  }
+  .badge-emerald {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+  .badge-amber {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 10px;
+  }
+}
+</file>
+
+<file path="src/lib/utils.ts">
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+</file>
+
+<file path="src/main.tsx">
+import {StrictMode} from 'react';
+import {createRoot} from 'react-dom/client';
+import App from './App.tsx';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+</file>
+
+<file path="src/views/DashboardView.tsx">
+import { Briefcase, Activity, Bookmark, Eye, Target } from "lucide-react";
+import { MOCK_STATS, DUMMY_JOBS, Job } from "../data";
+import { motion } from "motion/react";
+import { cn } from "../lib/utils";
+
+function StatCard({ title, value, icon: Icon, trend, accent }: { title: string, value: string | number, icon: any, trend?: string, accent?: boolean }) {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={cn("glass-card p-4 rounded-xl", accent && "accent-border")}
+    >
+      <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">{title}</p>
+      <div className="flex items-baseline gap-2">
+        <h3 className="text-2xl font-light text-white">{value}</h3>
+        {trend && <span className="text-[10px] font-medium text-[#10b981]">{trend}</span>}
+      </div>
+    </motion.div>
+  );
+}
+
+export function DashboardView() {
+  const topMatches = DUMMY_JOBS.slice(0, 3);
+  
+  return (
+    <div className="p-8 max-w-6xl mx-auto space-y-8">
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight mb-1 serif-title text-white">Welcome back, Alex!</h2>
+        <p className="text-muted-foreground text-sm">Here's what's happening with your job search today.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard title="Total Jobs Fetched" value={MOCK_STATS.totalJobsFetched} icon={Activity} />
+        <StatCard title="New Jobs Today" value={MOCK_STATS.newJobsToday} icon={Briefcase} trend="+12" accent />
+        <StatCard title="Saved Jobs" value={MOCK_STATS.savedJobs} icon={Bookmark} />
+        <StatCard title="Applied Jobs" value={MOCK_STATS.appliedJobs} icon={Target} trend="+3" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-4">
+          <h3 className="serif-title text-xl text-white/90 mb-4 flex items-center gap-2">
+            Top Matches for You
+          </h3>
+          <div className="space-y-4">
+            {topMatches.map((job, idx) => (
+              <motion.div 
+                key={job.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                className="glass-card hover:bg-white/[0.03] transition-colors p-5 rounded-xl shadow-sm flex items-start justify-between group"
+              >
+                <div className="flex items-start gap-4">
+                  <img src={job.logoUrl} alt={job.company} className="w-12 h-12 rounded-lg bg-secondary shrink-0" />
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-semibold text-foreground group-hover:text-primary transition-colors">{job.title}</h4>
+                      <span className="badge-emerald text-[9px] px-1.5 py-0.5 rounded">
+                        Highly Relevant
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-muted-foreground">{job.company}</p>
+                    <p className="text-[10px] text-white/60 mt-1">{job.location} • {job.postedAt}</p>
+                  </div>
+                </div>
+                <div className="flex flex-col items-end gap-2">
+                  <div className="badge-amber px-2 py-1 flex items-center justify-center text-[10px] font-bold rounded">
+                    {job.matchScore}% Match
+                  </div>
+                  <button className="px-4 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/80 text-[11px] mt-2">Review</button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="serif-title text-sm mb-4">Activity Alerts</h3>
+          <div className="glass-card rounded-xl p-5 space-y-4 shadow-sm">
+            <div className="flex gap-3">
+              <div className="w-2 h-2 rounded-full bg-blue-500 mt-2 shrink-0" />
+              <div>
+                <p className="text-sm font-medium text-foreground">5 new matches on LinkedIn</p>
+                <p className="text-xs text-muted-foreground mt-0.5">2 hours ago based on your React preference.</p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <div className="w-2 h-2 rounded-full bg-orange-500 mt-2 shrink-0" />
+              <div>
+                <p className="text-sm font-medium text-foreground">Wellfound digest is ready</p>
+                <p className="text-xs text-muted-foreground mt-0.5">We found 12 startups hiring heavily.</p>
+              </div>
+            </div>
+             <div className="flex gap-3">
+              <div className="w-2 h-2 rounded-full bg-green-500 mt-2 shrink-0" />
+              <div>
+                <p className="text-sm font-medium text-foreground">Application Viewed</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Startup.inc just viewed your application.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/views/JobFeedView.tsx">
+import { DUMMY_JOBS } from "../data";
+import { JobCard } from "../components/JobCard";
+import { Filter, SlidersHorizontal, List, Grid } from "lucide-react";
+import { useState } from "react";
+import { cn } from "../lib/utils";
+
+export function JobFeedView() {
+  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+  const filters = [
+    { label: "Role", options: ["All", "Frontend", "Backend", "Fullstack", "AI/ML"] },
+    { label: "Experience", options: ["All", "Internship", "Entry-level", "Senior"] },
+    { label: "Location", options: ["All", "Remote", "On-site"] },
+    { label: "Source", options: ["All", "LinkedIn", "Indeed", "Wellfound"] },
+  ];
+
+  return (
+    <div className="p-8 max-w-[1400px] mx-auto h-full flex flex-col">
+      <div className="flex items-end justify-between mb-6">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight mb-1 serif-title text-white">Job Feed</h2>
+          <p className="text-muted-foreground text-sm">Discover and filter opportunities across all platforms.</p>
+        </div>
+
+        <div className="flex gap-2 text-[10px] text-white/40">
+          <button 
+            onClick={() => setViewMode('list')}
+            className={cn("cursor-pointer transition-colors flex items-center gap-1", viewMode === 'list' ? 'text-primary' : 'hover:text-white')}
+          >
+            <List className="w-3 h-3" /> List View
+          </button>
+          <span>/</span>
+          <button 
+            onClick={() => setViewMode('grid')}
+            className={cn("cursor-pointer transition-colors flex items-center gap-1", viewMode === 'grid' ? 'text-primary' : 'hover:text-white')}
+          >
+            <Grid className="w-3 h-3" /> Grid View
+          </button>
+        </div>
+      </div>
+
+      <div className="flex gap-8 flex-1 items-start">
+        {/* Filters Panel */}
+        <div className="w-64 shrink-0 space-y-6 sticky top-8 hidden lg:block">
+          <div className="flex items-center gap-2 font-semibold border-b border-white/5 pb-2 text-white/40 text-[10px] uppercase tracking-widest">
+            <SlidersHorizontal className="w-3 h-3" /> Filters
+          </div>
+
+          <div className="space-y-5">
+            {filters.map((f) => (
+              <div key={f.label} className="space-y-2">
+                <h4 className="text-[11px] text-white/60 mb-1.5">{f.label}</h4>
+                <div className="space-y-1.5">
+                  {f.options.map(opt => (
+                    <label key={opt} className="flex items-center gap-2 text-xs opacity-70 hover:opacity-100 cursor-pointer group text-white">
+                      <div className="w-3 h-3 rounded border border-white/10 group-hover:border-primary flex items-center justify-center transition-colors bg-white/5">
+                        {opt === 'All' && <div className="w-1.5 h-1.5 bg-primary rounded-sm" />}
+                      </div>
+                      {opt}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Feed List */}
+        <div className={cn(
+          "flex-1",
+          viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4' : 'space-y-4'
+        )}>
+          {DUMMY_JOBS.map((job) => (
+            <JobCard key={job.id} job={job} />
+          ))}
+
+          {/* Load More Button */}
+          <div className={cn("pt-4 pb-8 flex justify-center", viewMode === 'grid' && 'col-span-full')}>
+             <button className="px-6 py-2.5 bg-secondary text-secondary-foreground hover:bg-secondary/80 font-medium rounded-full text-sm transition-colors border border-border">
+               Load More Jobs
+             </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/views/TrackerView.tsx">
+import { DUMMY_JOBS, Job, JobStatus } from "../data";
+import { motion } from "motion/react";
+import { Plus } from "lucide-react";
+
+const COLUMNS: { id: JobStatus; label: string; color: string }[] = [
+  { id: "Saved", label: "Saved", color: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
+  { id: "Applied", label: "Applied", color: "bg-purple-500/10 text-purple-400 border-purple-500/20" },
+  { id: "Interview", label: "Interview", color: "bg-orange-500/10 text-orange-400 border-orange-500/20" },
+  { id: "Rejected", label: "Rejected", color: "bg-red-500/10 text-red-500 border-red-500/20" },
+];
+
+function KanbanCard({ job }: { job: Job }) {
+  return (
+    <motion.div 
+      layout
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="glass-card p-3 rounded-lg cursor-grab active:cursor-grabbing hover:bg-white/[0.03] transition-colors"
+    >
+      <div className="flex items-start gap-3 mb-2">
+         <img src={job.logoUrl} alt={job.company} className="w-8 h-8 rounded shrink-0 border border-white/5" />
+         <div>
+            <h4 className="text-sm font-semibold leading-tight line-clamp-1">{job.title}</h4>
+            <p className="text-xs text-muted-foreground">{job.company}</p>
+         </div>
+      </div>
+      <div className="flex items-center justify-between mt-3">
+         <span className="text-[9px] uppercase font-bold tracking-wider text-white/40 px-1.5 py-0.5 bg-white/5 border border-white/10 rounded">
+           {job.source}
+         </span>
+         <span className="text-xs text-muted-foreground">
+           {job.postedAt}
+         </span>
+      </div>
+    </motion.div>
+  );
+}
+
+export function TrackerView() {
+  return (
+    <div className="p-8 max-w-[1600px] mx-auto h-full flex flex-col">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight mb-1 serif-title text-white">Job Tracker</h2>
+          <p className="text-muted-foreground text-sm">Manage your application pipeline.</p>
+        </div>
+        <button className="flex items-center gap-2 px-4 py-1.5 bg-primary text-black rounded-lg text-[11px] font-bold tracking-tight uppercase hover:bg-primary/90 transition-colors shadow-sm cursor-not-allowed opacity-80">
+          <Plus className="w-4 h-4" /> Add Manual Entry
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-x-auto pb-4">
+        <div className="flex gap-4 h-full min-w-max items-start">
+          {COLUMNS.map((col) => {
+            const columnJobs = DUMMY_JOBS.filter(j => j.status === col.id);
+            return (
+              <div key={col.id} className="w-80 flex flex-col max-h-full">
+                <div className="flex items-center justify-between mb-3">
+                  <div className={`px-2.5 py-1 rounded-md border text-xs font-bold uppercase tracking-wider ${col.color}`}>
+                    {col.label}
+                  </div>
+                  <span className="text-sm font-medium text-muted-foreground bg-secondary/50 px-2 py-0.5 rounded-full">
+                    {columnJobs.length}
+                  </span>
+                </div>
+
+                <div className="flex-1 overflow-y-auto bg-black/20 rounded-xl border border-white/5 p-2 space-y-2 min-h-[200px] custom-scrollbar">
+                  {columnJobs.map(job => (
+                    <KanbanCard key={job.id} job={job} />
+                  ))}
+                  {columnJobs.length === 0 && (
+                    <div className="h-full flex items-center justify-center text-sm text-white/30 italic border border-dashed border-white/10 rounded-lg p-4 text-center">
+                      No jobs in this column
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="tsconfig.json">
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  }
+}
+</file>
+
+<file path="vite.config.ts">
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import {defineConfig, loadEnv} from 'vite';
+
+export default defineConfig(({mode}) => {
+  const env = loadEnv(mode, '.', '');
+  return {
+    plugins: [react(), tailwindcss()],
+    define: {
+      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+    },
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, '.'),
+      },
+    },
+    server: {
+      // HMR is disabled in AI Studio via DISABLE_HMR env var.
+      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
+      hmr: process.env.DISABLE_HMR !== 'true',
+    },
+  };
+});
+</file>
+
+</files>
